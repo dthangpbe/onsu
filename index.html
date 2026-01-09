@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quizlet Lịch sử 12 - LSuck1</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --text:#eaf0ff;
+      --muted:#a9b7e6;
+      --border: rgba(255,255,255,.12);
+      --good:#2fe18c;
+      --bad:#ff5a7a;
+      --btn:#1c2b52;
+      --shadow: 0 12px 28px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", sans-serif;
+      background: radial-gradient(1200px 700px at 20% 0%, #1a2a5d 0%, rgba(26,42,93,0) 60%),
+                  radial-gradient(1000px 700px at 90% 10%, #2a1b5a 0%, rgba(42,27,90,0) 55%),
+                  var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+    .wrap{
+      max-width: 980px;
+      margin: 24px auto 60px;
+      padding: 0 16px;
+    }
+    header{
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      padding: 14px 14px 6px;
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      box-shadow: var(--shadow);
+    }
+    .title h1{ margin:0; font-size: 20px; letter-spacing:.2px; }
+    .title p{ margin:6px 0 0; color:var(--muted); font-size: 13px; line-height: 1.45; }
+
+    .tabs{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    button{
+      appearance:none;
+      border:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      color:var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor:pointer;
+      transition: transform .06s ease, background .2s ease, border-color .2s ease;
+      font-weight: 650;
+      letter-spacing: .2px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.18);
+    }
+    button:hover{ transform: translateY(-1px); background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04)); }
+    button:active{ transform: translateY(0px) scale(.99); }
+    button.secondary{ background: rgba(255,255,255,.04); box-shadow:none; }
+    button.ghost{ background: transparent; box-shadow:none; }
+    button.active{
+      border-color: rgba(255,255,255,.28);
+      background: linear-gradient(180deg, rgba(60,120,255,.20), rgba(255,255,255,.03));
+    }
+    button:disabled{ opacity:.55; cursor:not-allowed; transform:none; }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap: 14px;
+      margin-top: 14px;
+      align-items:start;
+    }
+    @media (max-width: 900px){ .grid{ grid-template-columns: 1fr; } }
+
+    .panel{
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .panel .hd{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(0,0,0,.12);
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .panel .hd .meta{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .chip{
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .panel .bd{ padding: 14px; }
+
+    .card{
+      position:relative;
+      min-height: 260px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 26px rgba(0,0,0,.25);
+      padding: 16px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap: 12px;
+      cursor: pointer;
+      user-select:none;
+    }
+    .card small{ color: var(--muted); }
+    .card .big{
+      font-size: 18px;
+      line-height: 1.4;
+      font-weight: 750;
+      letter-spacing: .2px;
+    }
+    .card .hint{ color: var(--muted); font-size: 13px; margin-top: 4px; line-height:1.5; }
+    .flipTag{
+      position:absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.18);
+    }
+
+    .answers{ display:grid; gap:10px; margin-top: 12px; }
+    .option{
+      text-align:left;
+      width:100%;
+      padding: 12px 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 650;
+      line-height: 1.35;
+      box-shadow:none;
+    }
+    .option:hover{ background: rgba(255,255,255,.07); transform:none; }
+    .option.correct{ border-color: rgba(47,225,140,.55); background: rgba(47,225,140,.14); }
+    .option.wrong{ border-color: rgba(255,90,122,.55); background: rgba(255,90,122,.12); }
+
+    .row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .row .spacer{ flex:1; }
+    .progress{
+      height: 10px; border-radius: 999px; background: rgba(255,255,255,.06);
+      border: 1px solid var(--border); overflow:hidden; width: 220px;
+    }
+    .bar{ height:100%; width:0%; background: linear-gradient(90deg, rgba(60,120,255,.8), rgba(47,225,140,.75)); }
+
+    .stat{ display:flex; flex-direction:column; gap:10px; }
+    .stat .box{
+      padding: 12px; border-radius: 16px; border: 1px solid var(--border);
+      background: rgba(255,255,255,.03);
+    }
+    .stat h3{
+      margin:0 0 6px; font-size: 14px; color: var(--muted);
+      font-weight: 800; letter-spacing: .3px; text-transform: uppercase;
+    }
+    .stat .num{ font-size: 28px; font-weight: 900; letter-spacing: .2px; }
+    .stat .sub{ margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 1.35; }
+
+    .tfList{ display:grid; gap: 12px; margin-top: 10px; }
+    .tfItem{
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(255,255,255,.03);
+      padding: 12px;
+    }
+    .tfItem .label{ color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .tfItem .text{ font-weight: 700; line-height: 1.35; }
+    .tfBtns{ margin-top: 10px; display:flex; gap: 10px; flex-wrap:wrap; }
+    .tfBtns button{
+      padding: 10px 12px; border-radius: 14px; box-shadow:none;
+      background: rgba(255,255,255,.04);
+    }
+    .tfBtns button.sel{
+      border-color: rgba(255,255,255,.28);
+      background: linear-gradient(180deg, rgba(60,120,255,.20), rgba(255,255,255,.03));
+    }
+    .tfResult{ margin-top: 10px; font-size: 13px; color: var(--muted); line-height: 1.35; }
+    .ok{ color: var(--good); font-weight: 800; }
+    .no{ color: var(--bad); font-weight: 800; }
+
+    .toast{
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.20);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+      display:none;
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      padding: 2px 7px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+    }
+
+    /* NEW: stem/dữ kiện hiển thị rõ hơn */
+    .stem{
+      margin-top: 6px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.16);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+      font-weight: 650;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Ôn Lịch sử 12 (LSuck1)</h1>
+        <p>
+          Có 3 chế độ: <b>Flashcards</b> (lật thẻ), <b>Quiz Trắc nghiệm</b> (12 câu),
+          <b>Đúng/Sai</b> (4 câu — mỗi câu gồm <b>dữ kiện</b> + 4 ý a,b,c,d).
+          <br/>Mẹo: trong Flashcards dùng <span class="kbd">←</span> <span class="kbd">→</span> để chuyển thẻ, <span class="kbd">Space</span> để lật.
+        </p>
+      </div>
+      <div class="tabs">
+        <button id="tabCards" class="active" type="button">Flashcards</button>
+        <button id="tabMCQ" type="button">Quiz Trắc nghiệm</button>
+        <button id="tabTF" type="button">Đúng / Sai</button>
+        <button id="btnReset" class="secondary" type="button">Làm lại</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="panel" id="mainPanel">
+        <div class="hd">
+          <div class="meta" id="modeMeta">
+            <span class="chip" id="modeChip">Flashcards</span>
+            <span class="chip" id="countChip">0 / 0</span>
+          </div>
+          <div class="row">
+            <div class="progress" aria-label="Tiến độ">
+              <div class="bar" id="bar"></div>
+            </div>
+            <span class="chip" id="scoreChip">Điểm: 0</span>
+          </div>
+        </div>
+        <div class="bd" id="mainBody"></div>
+      </section>
+
+      <aside class="panel">
+        <div class="hd">
+          <div class="meta">
+            <span class="chip">Bảng điểm</span>
+          </div>
+        </div>
+        <div class="bd">
+          <div class="stat">
+            <div class="box">
+              <h3>Trắc nghiệm</h3>
+              <div class="num" id="mcqScore">0 / 12</div>
+              <div class="sub">Đúng trong 12 câu trắc nghiệm.</div>
+            </div>
+            <div class="box">
+              <h3>Đúng/Sai</h3>
+              <div class="num" id="tfScore">0 / 16</div>
+              <div class="sub">Đúng trong 16 mệnh đề (4 câu × 4 ý).</div>
+            </div>
+            <div class="box">
+              <h3>Tổng</h3>
+              <div class="num" id="totalScore">0 / 28</div>
+              <div class="sub">Tổng điểm (12 + 16).</div>
+            </div>
+          </div>
+
+          <div class="toast" id="toast"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // ===============================
+    // DỮ LIỆU TRẮC NGHIỆM (12 câu)
+    // ===============================
+    const mcq = [
+      { id:"MCQ1", group:"Bài 6 (NB)",
+        q:"Ngày nào Nhật hoàng tuyên bố đầu hàng Đồng minh không điều kiện?",
+        options:["13/8/1945","15/8/1945","19/8/1945","31/12/2015"], answerIndex:1,
+        explain:"Theo đề cương: 15/8/1945 Nhật hoàng tuyên bố đầu hàng Đồng minh không điều kiện."
+      },
+      { id:"MCQ2", group:"Bài 6 (NB)",
+        q:"Ủy ban Khởi nghĩa toàn quốc thành lập ngày nào?",
+        options:["13/8/1945","15/8/1945","23/8/1945","25/8/1945"], answerIndex:0,
+        explain:"Theo đề cương: 13/8/1945 thành lập Ủy ban Khởi nghĩa toàn quốc."
+      },
+      { id:"MCQ3", group:"Bài 6 (NB)",
+        q:"Theo đề cương, ngày 23/8 gắn với sự kiện giành chính quyền ở đâu?",
+        options:["Hà Nội","Huế","Sài Gòn","Cả nước"], answerIndex:1,
+        explain:"Theo đề cương: 23/8/1945 giành chính quyền ở Huế."
+      },
+      { id:"MCQ4", group:"Bài 6 (TH)",
+        q:"Cách mạng tháng Tám năm 1945 đã “đập tan ách cai trị” của những thế lực nào?",
+        options:[
+          "Thực dân Pháp – phát xít Nhật – chế độ phong kiến",
+          "Thực dân Anh – phát xít Đức – chế độ phong kiến",
+          "Thực dân Pháp – phát xít Nhật – chính quyền Đồng minh",
+          "Phát xít Nhật – chính quyền Trần Trọng Kim – chính quyền Đồng minh"
+        ],
+        answerIndex:0,
+        explain:"Đề cương nêu: đập tan ách cai trị của thực dân Pháp, phát xít Nhật và chế độ phong kiến."
+      },
+      { id:"MCQ5", group:"Bài 6 (TH)",
+        q:"Một thành quả quan trọng của Cách mạng tháng Tám là gì?",
+        options:[
+          "Lập ra nước Việt Nam Dân chủ Cộng hòa",
+          "Thông qua Hiến chương ASEAN",
+          "Thành lập Mặt trận Liên Việt",
+          "Thực hiện giảm tô và 1 đợt cải cách ruộng đất"
+        ],
+        answerIndex:0,
+        explain:"Theo đề cương: thành lập nước Việt Nam Dân chủ Cộng hòa."
+      },
+      { id:"MCQ6", group:"Bài 6 (TH)",
+        q:"“Chớp thời cơ” trong nghệ thuật chỉ đạo của Đảng được hiểu đúng nhất là gì?",
+        options:[
+          "Phát động khởi nghĩa khi kẻ thù mới đã vào nước ta đầy đủ",
+          "Phát động khởi nghĩa đúng lúc kẻ thù cũ đã ngã gục nhưng kẻ thù mới chưa kịp vào",
+          "Chỉ phát động khởi nghĩa sau khi giành chính quyền ở cả nước",
+          "Tập trung đánh vào hướng quan trọng mà địch tương đối yếu"
+        ],
+        answerIndex:1,
+        explain:"Đề cương: chớp thời cơ là lúc kẻ thù cũ ngã gục nhưng kẻ thù mới chưa kịp vào."
+      },
+      { id:"MCQ7", group:"Bài 7 (NB)",
+        q:"Trong chiến đấu ở các đô thị phía Bắc vĩ tuyến 16 (12/1946–2/1947), Trung đoàn Thủ đô giam chân địch 60 ngày đêm tại đâu?",
+        options:["Huế","Sài Gòn","Hà Nội","Việt Bắc"], answerIndex:2,
+        explain:"Đề cương: Trung đoàn Thủ đô giam chân địch 60 ngày đêm tại Hà Nội."
+      },
+      { id:"MCQ8", group:"Bài 7 (NB)",
+        q:"Mục đích của chiến đấu ở các đô thị phía Bắc vĩ tuyến 16 (12/1946–2/1947) là gì?",
+        options:[
+          "Buộc địch bị động, phân tán lực lượng",
+          "Giam chân địch để cơ quan đầu não rút lên chiến khu an toàn",
+          "Tự do lưu chuyển hàng hóa, dịch vụ, đầu tư",
+          "Lập ra nước Việt Nam Dân chủ Cộng hòa"
+        ],
+        answerIndex:1,
+        explain:"Đề cương: giam chân địch để cơ quan đầu não rút lên chiến khu an toàn."
+      },
+      { id:"MCQ9", group:"Bài 7 (TH)",
+        q:"Ý nghĩa của cuộc chiến đấu ở các đô thị (12/1946–2/1947) là gì?",
+        options:[
+          "Bước đầu làm phá sản kế hoạch “đánh nhanh, thắng nhanh” của Pháp và tạo điều kiện cho cả nước chuyển vào kháng chiến lâu dài",
+          "Lập ra nhà nước công nông đầu tiên ở Đông Nam Á",
+          "Quyết định giải phóng miền Nam trong 2 năm 1975–1976",
+          "Thông qua văn kiện “Tầm nhìn ASEAN 2020”"
+        ],
+        answerIndex:0,
+        explain:"Đề cương: bước đầu phá sản “đánh nhanh, thắng nhanh” và tạo điều kiện kháng chiến lâu dài."
+      },
+      { id:"MCQ10", group:"Bài 8 (NB)",
+        q:"Trong chiến lược “Chiến tranh đặc biệt” (1961–1965), lực lượng chủ yếu là:",
+        options:["Quân viễn chinh Mỹ","Quân đội Sài Gòn","Quân Nhật","Quân Đồng minh"], answerIndex:1,
+        explain:"Đề cương: lực lượng chủ yếu là quân đội Sài Gòn."
+      },
+      { id:"MCQ11", group:"Bài 8 (NB)",
+        q:"Thủ đoạn được xem là “xương sống” của chiến lược “Chiến tranh đặc biệt” là gì?",
+        options:["Giảm tô và cải cách ruộng đất","Dồn dân lập “Ấp chiến lược”","Thống nhất Việt Minh và Hội Liên Việt","Tập hợp lực lượng qua Mặt trận Việt Minh"],
+        answerIndex:1,
+        explain:"Đề cương: “Ấp chiến lược” là xương sống."
+      },
+      { id:"MCQ12", group:"Bài 8 (TH)",
+        q:"Đánh giá đúng nhất về vai trò của miền Bắc (theo đề cương) là:",
+        options:[
+          "Miền Bắc chỉ là chỗ dựa về tinh thần",
+          "Miền Bắc là hậu phương lớn chi viện sức người, sức của và là chỗ dựa về tinh thần, chính trị, ngoại giao",
+          "Miền Bắc không có vai trò chi viện cho miền Nam",
+          "Miền Bắc là lực lượng chủ yếu của “Chiến tranh đặc biệt”"
+        ],
+        answerIndex:1,
+        explain:"Đề cương: miền Bắc là hậu phương lớn, chỗ dựa tinh thần–chính trị–ngoại giao."
+      },
+    ];
+
+    // ===============================
+    // DỮ LIỆU ĐÚNG/SAI (4 câu):
+    // Mỗi câu có 1 DỮ KIỆN + 4 Ý a,b,c,d
+    // ===============================
+    const tf = [
+      {
+        id: "TF1",
+        group: "Bài 5",
+        title: "Câu Đ/S 1 – Cộng đồng ASEAN",
+        stem:
+          "Dữ kiện: Quá trình hình thành Cộng đồng ASEAN gồm các mốc: 1997 thông qua “Tầm nhìn ASEAN 2020”; 2003 Tuyên bố Ba-li II quyết định xây dựng Cộng đồng dựa trên 3 trụ cột; 2007 thông qua Hiến chương ASEAN; 31/12/2015 Cộng đồng ASEAN chính thức ra đời. Trụ cột ASCC lấy con người làm trung tâm; xây dựng xã hội chia sẻ, đùm bọc. Nhận xét: phát triển từ lỏng lẻo (Hiệp hội) sang chặt chẽ (Cộng đồng) và phù hợp với xu thế toàn cầu hóa.",
+        statements: [
+          { key:"a", text:"Năm 2007, ASEAN thông qua Hiến chương ASEAN.", truth:true },
+          { key:"b", text:"ASCC lấy con người làm trung tâm và xây dựng xã hội chia sẻ, đùm bọc.", truth:true },
+          { key:"c", text:"Quá trình hình thành Cộng đồng ASEAN phát triển từ chặt chẽ (Cộng đồng) sang lỏng lẻo (Hiệp hội).", truth:false },
+          { key:"d", text:"Việc hình thành Cộng đồng ASEAN phù hợp với xu thế toàn cầu hóa và nhu cầu liên kết khu vực để tăng sức cạnh tranh.", truth:true },
+        ]
+      },
+      {
+        id: "TF2",
+        group: "Bài 6",
+        title: "Câu Đ/S 2 – Cách mạng tháng Tám 1945",
+        stem:
+          "Dữ kiện: Ngày 15/8/1945, Nhật hoàng tuyên bố đầu hàng Đồng minh không điều kiện. Ủy ban Khởi nghĩa toàn quốc thành lập ngày 13/8. Giành chính quyền tại Hà Nội (19/8), Huế (23/8), Sài Gòn (25/8). Thành quả: lập ra nước Việt Nam Dân chủ Cộng hòa. Vai trò lực lượng: lực lượng chính trị giữ vai trò quyết định; lực lượng vũ trang giữ vai trò xung kích, hỗ trợ đắc lực. Nghệ thuật chỉ đạo: “chớp thời cơ” là lúc kẻ thù cũ ngã gục nhưng kẻ thù mới chưa kịp vào.",
+        statements: [
+          { key:"a", text:"Ngày 15/8/1945, Nhật hoàng tuyên bố đầu hàng Đồng minh không điều kiện.", truth:true },
+          { key:"b", text:"Cách mạng tháng Tám lập ra nước Việt Nam Dân chủ Cộng hòa.", truth:true },
+          { key:"c", text:"“Chớp thời cơ” là phát động khởi nghĩa đúng lúc kẻ thù cũ đã ngã gục nhưng kẻ thù mới chưa kịp vào.", truth:true },
+          { key:"d", text:"Trong thắng lợi Cách mạng tháng Tám, lực lượng vũ trang giữ vai trò quyết định.", truth:false },
+        ]
+      },
+      {
+        id: "TF3",
+        group: "Bài 7",
+        title: "Câu Đ/S 3 – Kháng chiến chống Pháp (một số sự kiện)",
+        stem:
+          "Dữ kiện: Chiến đấu ở các đô thị phía Bắc vĩ tuyến 16 (12/1946–2/1947): Trung đoàn Thủ đô chiến đấu giam chân địch 60 ngày đêm tại Hà Nội; mục đích giam chân địch để cơ quan đầu não rút lên chiến khu an toàn. Ý nghĩa: bước đầu làm phá sản kế hoạch “đánh nhanh, thắng nhanh” của Pháp, tạo điều kiện cho cả nước chuyển vào kháng chiến lâu dài. Chiến đấu ở Nam Bộ (9/1945–3/1946) làm thất bại âm mưu đánh nhanh thắng nhanh ban đầu của Pháp ở miền Nam. Chủ trương Đông–Xuân 1953–1954: tập trung lực lượng tấn công vào hướng quan trọng mà địch tương đối yếu để buộc địch bị động, phân tán lực lượng.",
+        statements: [
+          { key:"a", text:"Trung đoàn Thủ đô chiến đấu giam chân địch 60 ngày đêm tại Hà Nội.", truth:true },
+          { key:"b", text:"Chiến đấu ở Nam Bộ (9/1945–3/1946) làm thất bại âm mưu đánh nhanh thắng nhanh ban đầu của Pháp ở miền Nam.", truth:true },
+          { key:"c", text:"Chủ trương Đông–Xuân 1953–1954 nhằm buộc địch bị động, phân tán lực lượng.", truth:true },
+          { key:"d", text:"Chiến đấu ở các đô thị (12/1946–2/1947) làm cho cả nước không cần chuyển vào kháng chiến lâu dài.", truth:false },
+        ]
+      },
+      {
+        id: "TF4",
+        group: "Bài 7",
+        title: "Câu Đ/S 4 – Bước phát triển mới (1951–1953) và điểm tương đồng chiến dịch",
+        stem:
+          "Dữ kiện: Bước phát triển mới (1951–1953): Đại hội II (2/1951) → Đảng ra hoạt động công khai, lấy tên Đảng Lao động Việt Nam; tháng 3/1951 thống nhất Việt Minh và Hội Liên Việt thành Mặt trận Liên Việt; năm 1953 thực hiện giảm tô và 1 đợt cải cách ruộng đất. Điểm tương đồng các chiến dịch (Đô thị 1946, Việt Bắc 1947, Biên giới 1950): đều dưới sự lãnh đạo của Đảng và Chủ tịch Hồ Chí Minh; phát huy thế trận chiến tranh nhân dân; mục tiêu chung tiêu hao sinh lực địch và phá tan âm mưu chiến lược của Pháp.",
+        statements: [
+          { key:"a", text:"Đại hội đại biểu toàn quốc lần thứ II (2/1951) giúp Đảng ra hoạt động công khai và lấy tên là Đảng Lao động Việt Nam.", truth:true },
+          { key:"b", text:"Tháng 3/1951, thống nhất Việt Minh và Hội Liên Việt thành Mặt trận Liên Việt.", truth:true },
+          { key:"c", text:"Năm 1953, thực hiện giảm tô và 1 đợt cải cách ruộng đất.", truth:true },
+          { key:"d", text:"Điểm tương đồng các chiến dịch nêu trên có mục tiêu chung: tiêu hao sinh lực địch và phá tan các âm mưu chiến lược của Pháp.", truth:true },
+        ]
+      }
+    ];
+
+    // ===============================
+    // TIỆN ÍCH
+    // ===============================
+    const $ = (sel) => document.querySelector(sel);
+    const el = (tag, attrs = {}, children = []) => {
+  const n = document.createElement(tag);
+
+  Object.entries(attrs).forEach(([k, v]) => {
+    if (k === "class") n.className = v;
+    else if (k === "html") n.innerHTML = v;
+    else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on") && typeof v === "function") {
+      n.addEventListener(k.slice(2).toLowerCase(), v);
+    }
+    // ✅ Fix: boolean attributes như disabled, checked...
+    else if (typeof v === "boolean") {
+      if (v) n.setAttribute(k, "");
+      else n.removeAttribute(k);
+      // đồng thời set property cho chắc
+      try { n[k] = v; } catch {}
+    }
+    else if (v !== undefined && v !== null) {
+      n.setAttribute(k, v);
+    }
+  });
+
+  children.forEach(c => n.appendChild(c));
+  return n;
+};
+
+    function shuffle(arr){
+      const a = arr.slice();
+      for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]] = [a[j],a[i]];
+      }
+      return a;
+    }
+
+    function setToast(msg){
+      const t = $("#toast");
+      if(!msg){ t.style.display="none"; t.textContent=""; return; }
+      t.style.display="block";
+      t.textContent = msg;
+    }
+
+    // ===============================
+    // STATE
+    // ===============================
+    let mode = "cards"; // cards | mcq | tf
+    let cardsDeck = [];
+    let cardsIndex = 0;
+    let cardFlipped = false;
+
+    let mcqOrder = [];
+    let mcqIndex = 0;
+    let mcqCorrect = 0;
+    let mcqDone = new Set();
+
+    let tfOrder = [];
+    let tfIndex = 0;
+    let tfCorrectStatements = 0;
+    let tfDone = new Set();
+    let tfSelections = {}; // selections[tfId][statementKey] = true/false
+
+    function recalcTotal(){
+      $("#mcqScore").textContent = `${mcqCorrect} / ${mcq.length}`;
+      const tfTotalStatements = tf.reduce((sum,q)=>sum+q.statements.length,0);
+      $("#tfScore").textContent = `${tfCorrectStatements} / ${tfTotalStatements}`;
+      $("#totalScore").textContent = `${mcqCorrect + tfCorrectStatements} / ${mcq.length + tfTotalStatements}`;
+    }
+
+    function setTopMeta(countText, progressPct, scoreText){
+      $("#countChip").textContent = countText;
+      $("#bar").style.width = `${progressPct}%`;
+      $("#scoreChip").textContent = scoreText;
+    }
+
+    function setTabs(){
+      $("#tabCards").classList.toggle("active", mode==="cards");
+      $("#tabMCQ").classList.toggle("active", mode==="mcq");
+      $("#tabTF").classList.toggle("active", mode==="tf");
+      $("#modeChip").textContent = mode==="cards" ? "Flashcards" : (mode==="mcq" ? "Quiz Trắc nghiệm" : "Đúng / Sai");
+    }
+
+    // ===============================
+    // BUILD FLASHCARDS
+    // ===============================
+    function buildCardsDeck(){
+      const deck = [];
+      // MCQ cards
+      mcq.forEach(item=>{
+        deck.push({
+          type:"mcq",
+          front:`(${item.group}) ${item.q}`,
+          back:`Đáp án: ${String.fromCharCode(65+item.answerIndex)}. ${item.options[item.answerIndex]}`
+        });
+      });
+      // TF cards: gắn thêm dữ kiện để đúng kiểu “dựa vào dữ kiện”
+      tf.forEach(q=>{
+        q.statements.forEach(s=>{
+          deck.push({
+            type:"tf",
+            front:`(${q.group}) Dữ kiện: ${q.stem}\n\nMệnh đề ${s.key}: ${s.text}`,
+            back:`Kết luận: ${s.truth ? "Đúng" : "Sai"}`
+          });
+        });
+      });
+      return shuffle(deck);
+    }
+
+    // ===============================
+    // RENDER: FLASHCARDS
+    // ===============================
+    function renderCards(){
+      setTabs();
+      setToast(null);
+
+      const total = cardsDeck.length;
+      const idx = Math.min(cardsIndex, total-1);
+      const item = cardsDeck[idx];
+
+      const front = el("div", { class:"big", text: item.front });
+      const back = el("div", { class:"big", text: item.back });
+
+      const content = el("div", {}, [
+        el("small", { text: "Nhấp để lật thẻ" }),
+        cardFlipped ? back : front,
+        el("div", { class:"hint", text: cardFlipped ? "Nhấp để xem mặt trước" : "Nhấp để xem đáp án" })
+      ]);
+
+      const card = el("div", {
+        class:"card",
+        onClick: ()=>{
+          cardFlipped = !cardFlipped;
+          renderCards();
+        },
+        role:"button",
+        tabindex:"0",
+        "aria-label":"Flashcard"
+      }, [
+        el("div", { class:"flipTag", text: cardFlipped ? "Mặt sau" : "Mặt trước" }),
+        content
+      ]);
+
+      card.addEventListener("keydown", (e)=>{
+        if(e.code==="Space"){ e.preventDefault(); card.click(); }
+      });
+
+      const controls = el("div", { class:"row", style:"margin-top:12px" }, [
+        el("button", {
+          class:"secondary",
+          text:"← Thẻ trước",
+          onClick: ()=>{
+            cardsIndex = (cardsIndex-1+total)%total;
+            cardFlipped = false;
+            renderCards();
+          }
+        }),
+        el("button", {
+          class:"secondary",
+          text:"Trộn thẻ",
+          onClick: ()=>{
+            cardsDeck = buildCardsDeck();
+            cardsIndex = 0;
+            cardFlipped = false;
+            setToast("Đã trộn lại bộ thẻ.");
+            renderCards();
+          }
+        }),
+        el("div", { class:"spacer" }),
+        el("button", {
+          class:"secondary",
+          text:"Thẻ sau →",
+          onClick: ()=>{
+            cardsIndex = (cardsIndex+1)%total;
+            cardFlipped = false;
+            renderCards();
+          }
+        })
+      ]);
+
+      $("#mainBody").innerHTML = "";
+      $("#mainBody").appendChild(card);
+      $("#mainBody").appendChild(controls);
+
+      setTopMeta(`${idx+1} / ${total}`, ((idx+1)/total)*100, `Điểm: ${mcqCorrect + tfCorrectStatements}`);
+    }
+
+    // ===============================
+    // RENDER: MCQ QUIZ
+    // ===============================
+    function renderMCQ(){
+      setTabs();
+      setToast(null);
+
+      const total = mcqOrder.length;
+      const i = Math.min(mcqIndex, total-1);
+      const item = mcqOrder[i];
+
+      const qBox = el("div", { class:"card", style:"cursor:default" }, [
+        el("div", { class:"flipTag", text: item.group }),
+        el("small", { text: `Câu ${i+1} / ${total}` }),
+        el("div", { class:"big", text: item.q }),
+      ]);
+
+      const answersWrap = el("div", { class:"answers" });
+      const alreadyDone = mcqDone.has(item.id);
+
+      item.options.forEach((opt, idx)=>{
+        const label = `${String.fromCharCode(65+idx)}. ${opt}`;
+        const btn = el("button", {
+          class:"option",
+          text: label,
+          disabled: alreadyDone,
+          onClick: ()=>{
+            if(mcqDone.has(item.id)) return;
+
+            mcqDone.add(item.id);
+            const correct = idx === item.answerIndex;
+            if(correct) mcqCorrect += 1;
+
+            renderMCQ();
+            setToast((correct ? "✅ Đúng! " : "❌ Sai. ") + item.explain);
+            recalcTotal();
+          }
+        });
+
+        if(alreadyDone){
+          if(idx === item.answerIndex) btn.classList.add("correct");
+        }
+        answersWrap.appendChild(btn);
+      });
+
+      const controls = el("div", { class:"row", style:"margin-top:12px" }, [
+        el("button", {
+          class:"secondary",
+          text:"← Câu trước",
+          onClick: ()=>{
+            mcqIndex = (mcqIndex-1+total)%total;
+            renderMCQ();
+          }
+        }),
+        el("button", {
+          class:"secondary",
+          text:"Bỏ qua",
+          onClick: ()=>{
+            mcqIndex = (mcqIndex+1)%total;
+            renderMCQ();
+          }
+        }),
+        el("div", { class:"spacer" }),
+        el("button", {
+          class:"secondary",
+          text:"Câu sau →",
+          onClick: ()=>{
+            mcqIndex = (mcqIndex+1)%total;
+            renderMCQ();
+          }
+        })
+      ]);
+
+      const summary = el("div", { class:"tfResult" });
+      const doneCount = mcqDone.size;
+      summary.innerHTML = `Đã làm: <b>${doneCount}/${total}</b> • Đúng: <b>${mcqCorrect}</b>`;
+
+      $("#mainBody").innerHTML = "";
+      $("#mainBody").appendChild(qBox);
+      $("#mainBody").appendChild(answersWrap);
+      $("#mainBody").appendChild(controls);
+      $("#mainBody").appendChild(summary);
+
+      setTopMeta(`${i+1} / ${total}`, (doneCount/total)*100, `Điểm: ${mcqCorrect + tfCorrectStatements}`);
+      recalcTotal();
+    }
+
+    // ===============================
+    // RENDER: TRUE/FALSE QUIZ (DỮ KIỆN + a,b,c,d)
+    // ===============================
+    function renderTF(){
+      setTabs();
+      setToast(null);
+
+      const total = tfOrder.length;
+      const i = Math.min(tfIndex, total-1);
+      const q = tfOrder[i];
+      const tfId = q.id;
+
+      if(!tfSelections[tfId]) tfSelections[tfId] = {};
+
+      const head = el("div", { class:"card", style:"cursor:default; min-height:unset;" }, [
+        el("div", { class:"flipTag", text: q.group }),
+        el("small", { text: `Câu Đ/S ${i+1} / ${total}` }),
+        el("div", { class:"big", text: q.title }),
+        el("div", { class:"stem", text: q.stem }),
+        el("div", { class:"hint", text:"Chọn Đúng hoặc Sai cho từng ý a–d dựa vào dữ kiện, rồi bấm “Nộp bài”." })
+      ]);
+
+      const list = el("div", { class:"tfList" });
+      q.statements.forEach(st=>{
+        const chosen = tfSelections[tfId][st.key];
+        const item = el("div", { class:"tfItem" }, [
+          el("div", { class:"label", text: `Ý ${st.key}` }),
+          el("div", { class:"text", text: st.text }),
+        ]);
+
+        const btnTrue = el("button", {
+          type:"button",
+          text:"Đúng",
+          class: "ghost",
+          onClick: ()=>{
+            tfSelections[tfId][st.key] = true;
+            renderTF();
+          }
+        });
+        const btnFalse = el("button", {
+          type:"button",
+          text:"Sai",
+          class: "ghost",
+          onClick: ()=>{
+            tfSelections[tfId][st.key] = false;
+            renderTF();
+          }
+        });
+
+        if(chosen === true) btnTrue.classList.add("sel");
+        if(chosen === false) btnFalse.classList.add("sel");
+
+        item.appendChild(el("div", { class:"tfBtns" }, [btnTrue, btnFalse]));
+
+        // hiển thị kết quả sau khi nộp
+        if(tfDone.has(tfId) && typeof chosen === "boolean"){
+          const ok = chosen === st.truth;
+          item.appendChild(
+            el("div", { class:"tfResult", html: ok
+              ? `<span class="ok">✅ Đúng</span>`
+              : `<span class="no">❌ Sai</span> • Đáp án: <b>${st.truth ? "Đúng" : "Sai"}</b>`
+            })
+          );
+        }
+
+        list.appendChild(item);
+      });
+
+      const allAnswered = q.statements.every(st => typeof tfSelections[tfId][st.key] === "boolean");
+      const alreadySubmitted = tfDone.has(tfId);
+
+      const btnSubmit = el("button", {
+        class:"secondary",
+        text: alreadySubmitted ? "Đã nộp" : "Nộp bài",
+        disabled: alreadySubmitted || !allAnswered,
+        onClick: ()=>{
+          if(tfDone.has(tfId)) return;
+          if(!allAnswered){
+            setToast("Hãy chọn Đúng/Sai cho đủ 4 ý a–d trước khi nộp.");
+            return;
+          }
+          tfDone.add(tfId);
+
+          let correctHere = 0;
+          q.statements.forEach(st=>{
+            if(tfSelections[tfId][st.key] === st.truth) correctHere += 1;
+          });
+          tfCorrectStatements += correctHere;
+
+          setToast(`Đã nộp! Bạn đúng ${correctHere}/4 ý trong câu này.`);
+          recalcTotal();
+          renderTF();
+        }
+      });
+
+      const controls = el("div", { class:"row", style:"margin-top:12px" }, [
+        el("button", {
+          class:"secondary",
+          text:"← Câu trước",
+          onClick: ()=>{
+            tfIndex = (tfIndex-1+total)%total;
+            renderTF();
+          }
+        }),
+        btnSubmit,
+        el("button", {
+          class:"secondary",
+          text:"Câu sau →",
+          onClick: ()=>{
+            tfIndex = (tfIndex+1)%total;
+            renderTF();
+          }
+        }),
+      ]);
+
+      const totalStatements = tf.reduce((sum,x)=>sum+x.statements.length,0);
+      const doneStatements = Array.from(tfDone).length * 4;
+      const summary = el("div", { class:"tfResult", html:
+        `Đã nộp: <b>${tfDone.size}/${total}</b> câu • Mệnh đề đã chấm: <b>${doneStatements}/${totalStatements}</b> • Đúng: <b>${tfCorrectStatements}</b>`
+      });
+
+      $("#mainBody").innerHTML = "";
+      $("#mainBody").appendChild(head);
+      $("#mainBody").appendChild(list);
+      $("#mainBody").appendChild(controls);
+      $("#mainBody").appendChild(summary);
+
+      setTopMeta(`${i+1} / ${total}`, (doneStatements/totalStatements)*100, `Điểm: ${mcqCorrect + tfCorrectStatements}`);
+      recalcTotal();
+    }
+
+    // ===============================
+    // RESET / INIT
+    // ===============================
+    function resetAll(){
+      cardsDeck = buildCardsDeck();
+      cardsIndex = 0;
+      cardFlipped = false;
+
+      mcqOrder = shuffle(mcq);
+      mcqIndex = 0;
+      mcqCorrect = 0;
+      mcqDone = new Set();
+
+      tfOrder = shuffle(tf);
+      tfIndex = 0;
+      tfCorrectStatements = 0;
+      tfDone = new Set();
+      tfSelections = {};
+
+      recalcTotal();
+      setToast("Đã làm lại toàn bộ trò chơi.");
+      if(mode==="cards") renderCards();
+      if(mode==="mcq") renderMCQ();
+      if(mode==="tf") renderTF();
+    }
+
+    // ===============================
+    // EVENTS
+    // ===============================
+    $("#tabCards").addEventListener("click", ()=>{ mode="cards"; renderCards(); });
+    $("#tabMCQ").addEventListener("click", ()=>{ mode="mcq"; renderMCQ(); });
+    $("#tabTF").addEventListener("click", ()=>{ mode="tf"; renderTF(); });
+    $("#btnReset").addEventListener("click", resetAll);
+
+    document.addEventListener("keydown", (e)=>{
+      if(mode!=="cards") return;
+      if(e.code==="ArrowRight"){
+        cardsIndex = (cardsIndex+1)%cardsDeck.length;
+        cardFlipped = false;
+        renderCards();
+      }else if(e.code==="ArrowLeft"){
+        cardsIndex = (cardsIndex-1+cardsDeck.length)%cardsDeck.length;
+        cardFlipped = false;
+        renderCards();
+      }else if(e.code==="Space"){
+        e.preventDefault();
+        cardFlipped = !cardFlipped;
+        renderCards();
+      }
+    });
+
+    // INIT
+    resetAll();
+    setToast(null);
+  </script>
+</body>
+</html>
